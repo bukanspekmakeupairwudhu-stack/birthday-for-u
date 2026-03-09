@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="https://i.ibb.co.com/hXZsYxZ/heart.png">
+  <title>happy birthday sayangg🩷</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Poppins', sans-serif;
+      color: #444;
+      overflow: hidden;
+    }
+    body {
+      background-image: url('background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    /* ═══ PAGES ═══ */
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background-color: rgba(255,255,255,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      overflow: hidden;
+    }
+    .page.active { opacity: 1; pointer-events: auto; }
+
+    /* page 5: scrollable */
+    #page5 {
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 30px;
+      padding-bottom: 80px;
+    }
+
+    h1, h2 { color: #4d4d4d; margin-bottom: 1rem; }
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.8rem; }
+
+    .button {
+      background-color: #f0dada; color: #5e5e5e;
+      border: none; border-radius: 25px;
+      padding: 15px 30px; font-size: 1.2rem;
+      cursor: pointer; margin-top: 30px;
+      transition: background 0.3s;
+    }
+    .button:hover { background-color: #e5c7c7; }
+
+    img {
+      max-width: 70vw; max-height: 50vh;
+      margin-bottom: 20px; border-radius: 12px;
+    }
+
+    .letter {
+      white-space: pre-line;
+      font-size: 1.1rem; max-width: 600px;
+      text-align: left; border-left: 3px solid #c49b9b;
+      min-height: 200px; color: #4e4e4e;
+      max-height: 300px; overflow-y: auto;
+      background-color: rgba(255,255,255,0.5);
+      padding: 20px; border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    .falling {
+      position: fixed; top: -30px; font-size: 24px;
+      animation: fall linear forwards;
+      pointer-events: none; z-index: 9999;
+    }
+    @keyframes fall { to { transform: translateY(120vh) rotate(360deg); opacity: 0; } }
+
+    /* ═══ PIN PAGE ═══
+       Kunci: pakai 100dvh (dynamic viewport height) yang akurat di Android,
+       dan semua elemen dikecilkan pakai clamp() biar muat di layar kecil tanpa scroll.
+    */
+    #pagePIN {
+      background-color: rgba(255,255,255,0.55);
+      /* override justify-content: center dengan flex + gap kecil */
+      justify-content: center;
+      gap: 0;
+      overflow: hidden; /* tidak perlu scroll — semua harus muat */
+      /* gunakan dvh supaya address bar Android tidak ikut dihitung */
+      height: 100dvh;
+    }
+
+    /* GIF di PIN — dikecilkan dengan clamp */
+    #pagePIN img {
+      /* min 80px, ideal 20% layar, max 160px */
+      max-height: clamp(80px, 20dvh, 160px) !important;
+      max-width: 50vw !important;
+      margin-bottom: clamp(6px, 1.5dvh, 14px) !important;
+    }
+
+    .pin-title {
+      font-size: clamp(.85rem, 2.5dvh, 1.2rem);
+      color: #4d4d4d;
+      margin-bottom: clamp(2px, .8dvh, 6px);
+    }
+    .pin-hint {
+      font-size: clamp(.72rem, 1.9dvh, .88rem);
+      color: #a07a7a;
+      margin-bottom: clamp(10px, 2dvh, 20px);
+      line-height: 1.5;
+    }
+    .pin-dots {
+      display: flex; gap: clamp(8px, 2vw, 14px);
+      justify-content: center;
+      margin-bottom: clamp(10px, 2dvh, 20px);
+    }
+    .pin-dot {
+      width: clamp(11px, 3vw, 15px);
+      height: clamp(11px, 3vw, 15px);
+      border-radius: 50%;
+      border: 2px solid #e0a0b8;
+      background: transparent;
+      transition: background .15s, transform .2s;
+    }
+    .pin-dot.filled {
+      background: #e07898; border-color: #e07898; transform: scale(1.2);
+    }
+
+    .numpad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(6px, 1.5vw, 10px);
+      width: clamp(200px, 72vw, 270px);
+    }
+    .nb {
+      background: white; border: 1.5px solid #f0d6e8;
+      border-radius: clamp(10px, 2vw, 16px);
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.1rem, 3.5dvh, 1.4rem);
+      color: #5e5e5e;
+      padding: clamp(8px, 1.8dvh, 13px) 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #f0d6e8;
+      transition: background .15s, transform .1s;
+      user-select: none;
+    }
+    .nb:hover { background: #fff0f8; }
+    .nb:active { transform: translateY(2px); box-shadow: 0 0 0 #f0d6e8; }
+    .nb-del { color: #b07090; font-size: clamp(.95rem, 3dvh, 1.1rem); }
+    .nb-ok {
+      background: #f0dada; color: #5e5e5e;
+      border-color: #e5c7c7; box-shadow: 0 2px 0 #e5c7c7;
+      font-size: clamp(.88rem, 2.8dvh, 1.1rem);
+    }
+    .nb-ok:hover { background: #e5c7c7; }
+
+    /* pin message — JS set style langsung, CSS cuma layout */
+    .pin-msg {
+      min-height: clamp(18px, 2.5dvh, 24px);
+      margin-top: clamp(8px, 1.5dvh, 14px);
+      font-size: clamp(.72rem, 1.9dvh, .84rem);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.4;
+      display: none; /* JS set display:block saat ada pesan */
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-7px); }
+      40%,80%  { transform: translateX(7px); }
+    }
+
+    /* ═══ MUSIC BAR ═══ */
+    #music-bar {
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      display: none; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.88); backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(196,155,155,.5); border-radius: 50px;
+      padding: 9px 18px; box-shadow: 0 4px 20px rgba(180,100,120,.18);
+      z-index: 1000; font-size: .8rem; color: #7a5a5a; white-space: nowrap;
+    }
+    #music-bar.show { display: flex; animation: slideUp .4s ease both; }
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+    .music-note { animation: noteSpin 3s linear infinite; }
+    @keyframes noteSpin { to { transform: rotate(360deg); } }
+    #music-toggle {
+      background: #f0a0b8; border: none; border-radius: 50%;
+      width: 28px; height: 28px; cursor: pointer; color: white; font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s; flex-shrink: 0;
+    }
+    #music-toggle:hover { transform: scale(1.12); }
+
+    /* ═══ WA & RESTART ═══ */
+    .btn-wa {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      background: #25D366; color: white; border-radius: 25px; padding: 15px 30px;
+      font-size: 1.1rem; font-family: 'Poppins', sans-serif; font-weight: 500;
+      text-decoration: none; margin-top: 16px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(37,211,102,.35); transition: background .3s, transform .2s;
+    }
+    .btn-wa:hover { background: #1ebe5d; transform: scale(1.04); }
+    .btn-restart {
+      background: transparent; color: #a07a7a;
+      border: 1.5px solid #e0c0c8; border-radius: 25px;
+      padding: 11px 28px; font-size: 1rem;
+      font-family: 'Poppins', sans-serif; cursor: pointer; margin-top: 12px;
+      transition: background .3s, color .3s;
+    }
+    .btn-restart:hover { background: #f0dada; color: #5e5e5e; }
+
+    @media (max-width: 600px) {
+      body { background-attachment: scroll; }
+      h1 { font-size: 1.8rem; }
+      h2 { font-size: 1.5rem; }
+      .button { padding: 10px 20px; font-size: 1rem; }
+      .letter { font-size: 1rem; max-height: 250px; }
+      .btn-wa { padding: 12px 24px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ PAGE PIN ════ -->
+<div class="page active" id="pagePIN">
+  <img src="6.gif" alt="Cute Icon" />
+  <p class="pin-title">haiii, ada sesuatu buat kamu~ 🩷</p>
+  <p class="pin-hint">masukkan passwordnya dulu ya sayang!<br><span style="color:#e07898">clue: tanggal lahir kamu 💕</span></p>
+  <div class="pin-dots">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="numpad">
+    <button class="nb" onclick="pressNum('1')">1</button>
+    <button class="nb" onclick="pressNum('2')">2</button>
+    <button class="nb" onclick="pressNum('3')">3</button>
+    <button class="nb" onclick="pressNum('4')">4</button>
+    <button class="nb" onclick="pressNum('5')">5</button>
+    <button class="nb" onclick="pressNum('6')">6</button>
+    <button class="nb" onclick="pressNum('7')">7</button>
+    <button class="nb" onclick="pressNum('8')">8</button>
+    <button class="nb" onclick="pressNum('9')">9</button>
+    <button class="nb nb-del" onclick="pressNum('del')">⌫</button>
+    <button class="nb" onclick="pressNum('0')">0</button>
+    <button class="nb nb-ok" onclick="pressNum('ok')">✓</button>
+  </div>
+  <div class="pin-msg" id="pinMsg"></div>
+</div>
+
+<!-- ════ PAGE 1 ════ -->
+<div class="page" id="page1">
+  <img src="1.gif" alt="Cute Icon" />
+  <h1>haiii, didiman sayang! 🩷</h1>
+  <button class="button" onclick="goToPage('page2')">tap disinii ‹𝟹</button>
+</div>
+
+<!-- ════ PAGE 2 ════ -->
+<div class="page" id="page2">
+  <img src="2.gif" alt="Envelope" />
+  <p>are u readyy to open thissss?</p>
+  <div class="buttons">
+    <button class="button" onclick="goToPage('page3')">sure bby</button>
+    <button class="button" onclick="goToPage('pageNo')">mmm no sowwy</button>
+  </div>
+</div>
+
+<!-- ════ PAGE NO ════ -->
+<div class="page" id="pageNo">
+  <img src="no.gif" alt="Oops No" />
+  <p>ihhh, iseng mulu, tap SURE BBY sekarang juga 😡💗</p>
+  <div class="buttons">
+    <button class="button" onclick="goToPage('page2')">back</button>
+  </div>
+</div>
+
+<!-- ════ PAGE 3 ════ -->
+<div class="page" id="page3">
+  <img src="3.gif" alt="Love Note" />
+  <p>yeayy terimakasih sudah menjawab SURE!!! last one i made something for u sayang, read it slowly yaaa ..</p>
+  <button class="button" onclick="goToPage('page4')">okee sayang</button>
+</div>
+
+<!-- ════ PAGE 4 ════ -->
+<div class="page" id="page4">
+  <img src="4.gif" alt="Just Us" />
+  <h1>happy birthday sayang!</h1>
+  <p>selamat bertumbuh lebih baik lagi yaa, semoga sehat selalu dan bahagia selalu ya sayanggg …</p>
+  <button class="button" onclick="goToPage('page5')">aku nulis sesuatu yang spesial bgt buat kamuuu 💌</button>
+</div>
+
+<!-- ════ PAGE 5 ════ -->
+<div class="page" id="page5" style="font-family:'Montserrat',sans-serif;">
+  <div style="text-align:center;margin-top:15px;">
+    <img src="5.gif" alt="foto" style="width:80%;max-width:280px;border-radius:12px;margin-bottom:20px;" />
+  </div>
+  <h2 style="text-align:center;">a wish for u on ur birthday 🥹🫶🏻</h2>
+  <div class="letter" id="letterText"></div>
+  <a class="btn-wa"
+     href="https://wa.me/6281321207603?text=hii%20aku%20udah%20baca%20surprisenya"
+     target="_blank">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.112 1.523 5.838L.057 23.997l6.305-1.454A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-4.953-1.336l-.355-.211-3.741.863.936-3.635-.232-.374A9.818 9.818 0 1112 21.818z"/>
+    </svg>
+    langsung reply aku ya 💬
+  </a>
+  <button class="btn-restart" onclick="restartSite()">🔄 start over?</button>
+</div>
+
+<!-- MUSIC BAR -->
+<div id="music-bar">
+  <span class="music-note">🎵</span>
+  <span>So High School — Taylor Swift</span>
+  <button id="music-toggle" onclick="toggleMusic()">⏸</button>
+</div>
+
+<audio id="bg-music" loop></audio>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+  /* ════ PIN ════ */
+  const PASSWORD = '1003';
+  let pin = '';
+
+  function pressNum(v) {
+    if (v === 'del') {
+      pin = pin.slice(0, -1);
+      clearPinMsg();
+    } else if (v === 'ok') {
+      checkPin(); return;
+    } else {
+      if (pin.length < 4) pin += v;
+      if (pin.length === 4) { updateDots(); setTimeout(checkPin, 280); return; }
+    }
+    updateDots();
+  }
+
+  function updateDots() {
+    for (let i = 0; i < 4; i++)
+      document.getElementById('pd' + i).classList.toggle('filled', i < pin.length);
+  }
+
+  function clearPinMsg() {
+    const el = document.getElementById('pinMsg');
+    el.style.display = 'none';
+    el.style.animation = 'none';
+    el.textContent = '';
+  }
+
+  function showPinMsg(text, type) {
+    const el = document.getElementById('pinMsg');
+    // reset dulu biar shake bisa replay
+    el.style.animation = 'none';
+    el.style.display = 'none';
+    void el.offsetWidth; // force reflow
+
+    el.textContent = text;
+    el.style.display = 'block';
+    el.style.color = type === 'error' ? '#c0607a' : '#2e7d32';
+    if (type === 'error') el.style.animation = 'shake .4s ease';
+  }
+
+  function checkPin() {
+    if (pin === PASSWORD) {
+      showPinMsg('✓ yeay! selamat datang sayang 💕', 'success');
+      setTimeout(() => goToPage('page1'), 900);
+    } else {
+      showPinMsg('hmm salah nih~ coba lagi ya sayang 🥺', 'error');
+      pin = '';
+      updateDots();
+    }
+  }
+
+  /* ════ NAVIGATION ════ */
+  function goToPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    if (pageId === 'page5') {
+      startMusic();
+      confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+      typeText(fullLetter, document.getElementById('letterText'), 25);
+      startFallingSymbols();
+    }
+  }
+
+  function restartSite() {
+    audio.pause(); audio.currentTime = 0;
+    musicPlaying = false; musicStarted = false;
+    document.getElementById('music-bar').classList.remove('show');
+    pin = ''; updateDots(); clearPinMsg();
+    document.getElementById('letterText').innerHTML = '';
+    goToPage('pagePIN');
+  }
+
+  /* ════ LETTER ════ */
+  const fullLetter = `hey love, i hope good things always follow you. may the universe guide you and make your dreams easier to reach. whatever you wish for today, may it come true. 🥹💗
+
+even when things don't go your way, don't give up on yourself. remember: you are loved and deserve to be celebrated, always. 💗
+
+i'm so proud of how far you've come and all the effort you've put in. i'll always be here for you, just a call or message away. my home is close, so no matter how busy i am, if you need me, i'm ready to be by your side. 🫶🏻`;
+
+  function typeText(text, element, speed) {
+    element.innerHTML = '';
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        element.innerHTML += text.charAt(i);
+        element.scrollTop = element.scrollHeight;
+        i++;
+        setTimeout(type, speed);
+      }
+    }
+    type();
+  }
+
+  /* ════ FALLING SYMBOLS ════ */
+  function startFallingSymbols() {
+    const symbols = ['💗', '✨'];
+    setInterval(() => {
+      const el = document.createElement('div');
+      el.classList.add('falling');
+      el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animation = `fall ${3 + Math.random() * 2}s linear forwards`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }, 300);
+  }
+
+  /* ════ MUSIC ════ */
+  const audio = document.getElementById('bg-music');
+  let musicPlaying = false;
+  let musicStarted = false;
+
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    audio.src = 'song.mp3';
+    if (!audio.src || audio.src === window.location.href) { showBar(false); return; }
+    audio.currentTime = 0;
+    audio.volume = 0.75;
+    audio.play()
+      .then(() => { musicPlaying = true; showBar(true); })
+      .catch(() => showBar(false));
+  }
+
+  function showBar(playing) {
+    document.getElementById('music-bar').classList.add('show');
+    document.getElementById('music-toggle').textContent = playing ? '⏸' : '▶';
+  }
+
+  function toggleMusic() {
+    if (!audio.src || audio.src === window.location.href) {
+      alert('Belum ada file lagu. Lihat instruksi di kode HTML ya! 🎵'); return;
+    }
+    if (musicPlaying) {
+      audio.pause(); musicPlaying = false;
+      document.getElementById('music-toggle').textContent = '▶';
+    } else {
+      audio.play(); musicPlaying = true;
+      document.getElementById('music-toggle').textContent = '⏸';
+    }
+  }
+</script>
+
+</body>
+</html>
